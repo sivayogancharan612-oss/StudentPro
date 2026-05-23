@@ -1,0 +1,145 @@
+<UserControl x:Class="StudentPro.Management.Views.AcademicView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,24">
+            <StackPanel>
+                <TextBlock Text="Academic Records" Style="{StaticResource TitleText}"/>
+                <TextBlock Text="Manage courses and student grades" Style="{StaticResource SubtitleText}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Content="Add Course" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="AddCourseBtn_Click"/>
+                <Button Content="Record Grade" Style="{StaticResource PrimaryButton}" Click="RecordGradeBtn_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="400"/>
+                <ColumnDefinition Width="24"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Courses -->
+            <Border Grid.Column="0" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="COURSES" Style="{StaticResource LabelText}" Margin="16,16,16,8"/>
+                    <DataGrid x:Name="coursesGrid">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="CODE" Binding="{Binding CourseCode}" Width="80"/>
+                            <DataGridTextColumn Header="NAME" Binding="{Binding CourseName}" Width="*"/>
+                            <DataGridTextColumn Header="CR" Binding="{Binding Credits}" Width="40"/>
+                            <DataGridTemplateColumn Header="ACTIONS" Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Delete" Style="{StaticResource SecondaryButton}" Foreground="{StaticResource Danger}" BorderBrush="{StaticResource Danger}" Padding="8,4" Tag="{Binding CourseId}" Click="DeleteCourseRow_Click"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+
+            <!-- Grades -->
+            <Border Grid.Column="2" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="GRADE LEDGER" Style="{StaticResource LabelText}" Margin="16,16,16,8"/>
+                    <DataGrid x:Name="gradesGrid">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="STUDENT" Binding="{Binding StudentName}" Width="*"/>
+                            <DataGridTextColumn Header="COURSE" Binding="{Binding CourseCode}" Width="100"/>
+                            <DataGridTextColumn Header="GRADE" Binding="{Binding GradeDisplay}" Width="80"/>
+                            <DataGridTextColumn Header="RECORDED" Binding="{Binding RecordedAt, StringFormat='MMM dd, yyyy'}" Width="120"/>
+                            <DataGridTemplateColumn Header="ACTIONS" Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Delete" Style="{StaticResource SecondaryButton}" Foreground="{StaticResource Danger}" BorderBrush="{StaticResource Danger}" Padding="8,4" Tag="{Binding GradeId}" Click="DeleteGradeRow_Click"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+
+            <!-- Add Course Form -->
+            <Grid x:Name="courseOverlay" Grid.ColumnSpan="3" Visibility="Collapsed" Background="#80000000">
+                <Border Width="450" Background="{StaticResource BgSurface}" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="8" Padding="30">
+                    <StackPanel>
+                        <TextBlock Text="Add Course" FontSize="20" FontWeight="Bold" Margin="0,0,0,24"/>
+                        
+                        <TextBlock Text="Course Code" Style="{StaticResource LabelText}"/>
+                        <TextBox x:Name="CourseCodeInput" Margin="0,0,0,16"/>
+                        
+                        <TextBlock Text="Course Name" Style="{StaticResource LabelText}"/>
+                        <TextBox x:Name="CourseNameInput" Margin="0,0,0,16"/>
+                        
+                        <TextBlock Text="Department" Style="{StaticResource LabelText}"/>
+                        <TextBox x:Name="CourseDeptInput" Margin="0,0,0,16"/>
+                        
+                        <Grid Margin="0,0,0,24">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Credits" Style="{StaticResource LabelText}"/>
+                                <ComboBox x:Name="CourseCreditsCombo"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Semester" Style="{StaticResource LabelText}"/>
+                                <TextBox x:Name="CourseSemesterInput"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock x:Name="CourseError" Foreground="{StaticResource Danger}" Visibility="Collapsed" Margin="0,0,0,16" TextWrapping="Wrap"/>
+                        
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Click="CourseCancelBtn_Click"/>
+                            <Button Content="Save Course" Style="{StaticResource PrimaryButton}" Grid.Column="2" Click="CourseSaveBtn_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Record Grade Form -->
+            <Grid x:Name="gradeOverlay" Grid.ColumnSpan="3" Visibility="Collapsed" Background="#80000000">
+                <Border Width="450" Background="{StaticResource BgSurface}" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="8" Padding="30">
+                    <StackPanel>
+                        <TextBlock Text="Record Grade" FontSize="20" FontWeight="Bold" Margin="0,0,0,24"/>
+                        
+                        <TextBlock Text="Student" Style="{StaticResource LabelText}"/>
+                        <ComboBox x:Name="GradeStudentCombo" Margin="0,0,0,16" DisplayMemberPath="FullName" SelectedValuePath="StudentId"/>
+                        
+                        <TextBlock Text="Course" Style="{StaticResource LabelText}"/>
+                        <ComboBox x:Name="GradeCourseCombo" Margin="0,0,0,16" DisplayMemberPath="DisplayName" SelectedValuePath="CourseId"/>
+                        
+                        <Grid Margin="0,0,0,24">
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Grade Letter" Style="{StaticResource LabelText}"/>
+                                <ComboBox x:Name="GradeLetterCombo"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Grade Point" Style="{StaticResource LabelText}"/>
+                                <TextBox x:Name="GradePointInput"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock x:Name="GradeError" Foreground="{StaticResource Danger}" Visibility="Collapsed" Margin="0,0,0,16" TextWrapping="Wrap"/>
+                        
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Click="GradeCancelBtn_Click"/>
+                            <Button Content="Record Grade" Style="{StaticResource PrimaryButton}" Grid.Column="2" Click="GradeSaveBtn_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

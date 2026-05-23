@@ -1,0 +1,97 @@
+<UserControl x:Class="StudentPro.Management.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,24">
+            <StackPanel>
+                <TextBlock Text="Dashboard" Style="{StaticResource TitleText}"/>
+                <TextBlock x:Name="SubtitleLabel" Style="{StaticResource SubtitleText}"/>
+            </StackPanel>
+            <Button Content="Refresh Data" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Click="RefreshAll_Click"/>
+        </Grid>
+
+        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,24">
+            <!-- Total Students -->
+            <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="20" Margin="0,0,16,0">
+                <StackPanel>
+                    <TextBlock Text="Total Students" Style="{StaticResource LabelText}"/>
+                    <TextBlock x:Name="StatTotal" FontSize="32" FontWeight="Bold" Foreground="{StaticResource TextMain}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+            <!-- Active Students -->
+            <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="20" Margin="0,0,16,0">
+                <StackPanel>
+                    <TextBlock Text="Active Students" Style="{StaticResource LabelText}"/>
+                    <TextBlock x:Name="StatActive" FontSize="32" FontWeight="Bold" Foreground="{StaticResource Success}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+            <!-- Alerts -->
+            <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="20" Margin="0,0,16,0">
+                <StackPanel>
+                    <TextBlock Text="On Probation" Style="{StaticResource LabelText}"/>
+                    <TextBlock x:Name="StatAlerts" FontSize="32" FontWeight="Bold" Foreground="{StaticResource Danger}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+            <!-- GPA -->
+            <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="20" Margin="0,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="Average GPA" Style="{StaticResource LabelText}"/>
+                    <TextBlock x:Name="StatGpa" FontSize="32" FontWeight="Bold" Foreground="{StaticResource PrimaryBrand}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="20"/>
+                <ColumnDefinition Width="1*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Chart area -->
+            <Border Grid.Column="0" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="GPA Trend" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextMain}" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="ChartSubtitle" Text="GPA distribution across active students" Foreground="{StaticResource TextMuted}" Margin="0,0,0,16"/>
+                    </StackPanel>
+                    <Canvas x:Name="GpaChartCanvas" Grid.Row="1" ClipToBounds="True"/>
+                </Grid>
+            </Border>
+
+            <!-- Activity -->
+            <Border Grid.Column="2" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Recent Activity" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextMain}" Margin="0,0,0,16"/>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="ActivityFeed">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,12">
+                                        <TextBlock Text="{Binding Actor}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrand}"/>
+                                        <TextBlock Text="{Binding EntityRef}" Foreground="{StaticResource TextMain}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding OccurredAt, StringFormat='g'}" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

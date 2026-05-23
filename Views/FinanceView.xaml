@@ -1,0 +1,134 @@
+<UserControl x:Class="StudentPro.Management.Views.FinanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,24">
+            <StackPanel>
+                <TextBlock Text="Financial Portal" Style="{StaticResource TitleText}"/>
+                <TextBlock Text="Track tuition fees, payments, and outstanding balances" Style="{StaticResource SubtitleText}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Content="Refresh Data" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="RefreshBtn_Click"/>
+                <Button Content="Add Fee" Style="{StaticResource PrimaryButton}" Click="AddFeeBtn_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Summary Cards -->
+        <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,24">
+            <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="20" Margin="0,0,16,0">
+                <StackPanel>
+                    <TextBlock Text="TOTAL BILLED" Style="{StaticResource LabelText}"/>
+                    <TextBlock x:Name="SumDue" FontSize="32" FontWeight="Bold" Foreground="{StaticResource TextMain}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="20" Margin="0,0,16,0">
+                <StackPanel>
+                    <TextBlock Text="TOTAL COLLECTED" Style="{StaticResource LabelText}"/>
+                    <TextBlock x:Name="SumPaid" FontSize="32" FontWeight="Bold" Foreground="{StaticResource Success}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="20" Margin="0,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="OUTSTANDING BALANCE" Style="{StaticResource LabelText}"/>
+                    <TextBlock x:Name="SumPending" FontSize="32" FontWeight="Bold" Foreground="{StaticResource Danger}" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Fee Ledger -->
+        <Border Grid.Row="2" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="0">
+            <DockPanel>
+                <Grid DockPanel.Dock="Top" Margin="16,16,16,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="FEE LEDGER" Style="{StaticResource LabelText}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <TextBlock Text="Status:" VerticalAlignment="Center" Margin="0,0,8,0" Style="{StaticResource LabelText}"/>
+                        <ComboBox x:Name="FeeStatusFilter" Width="150" SelectionChanged="FeeStatusFilter_SelectionChanged"/>
+                    </StackPanel>
+                </Grid>
+                <DataGrid x:Name="feesGrid">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="STUDENT" Binding="{Binding StudentName}" Width="*"/>
+                        <DataGridTextColumn Header="DESCRIPTION" Binding="{Binding Description}" Width="*"/>
+                        <DataGridTextColumn Header="DUE" Binding="{Binding DueDate, StringFormat='MMM dd, yyyy'}" Width="120"/>
+                        <DataGridTextColumn Header="BILLED" Binding="{Binding AmountDueDisplay}" Width="100"/>
+                        <DataGridTextColumn Header="BALANCE" Binding="{Binding BalanceDisplay}" Width="100"/>
+                        <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="100"/>
+                        <DataGridTemplateColumn Header="ACTIONS" Width="150">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Pay" Style="{StaticResource SecondaryButton}" Foreground="{StaticResource Success}" BorderBrush="{StaticResource Success}" Padding="8,4" Margin="0,0,8,0" Tag="{Binding FeeId}" Click="PayFeeRow_Click"/>
+                                        <Button Content="Delete" Style="{StaticResource SecondaryButton}" Foreground="{StaticResource Danger}" BorderBrush="{StaticResource Danger}" Padding="8,4" Tag="{Binding FeeId}" Click="DeleteFeeRow_Click"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- Add Fee Overlay -->
+        <Grid x:Name="addFeeOverlay" Grid.RowSpan="3" Visibility="Collapsed" Background="#80000000">
+            <Border Width="450" Background="{StaticResource BgSurface}" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="8" Padding="30">
+                <StackPanel>
+                    <TextBlock Text="Add Fee" FontSize="20" FontWeight="Bold" Margin="0,0,0,24"/>
+                    
+                    <TextBlock Text="Student" Style="{StaticResource LabelText}"/>
+                    <ComboBox x:Name="FeeStudentCombo" Margin="0,0,0,16" DisplayMemberPath="FullName" SelectedValuePath="StudentId"/>
+                    
+                    <TextBlock Text="Description" Style="{StaticResource LabelText}"/>
+                    <TextBox x:Name="FeeDescInput" Margin="0,0,0,16"/>
+                    
+                    <Grid Margin="0,0,0,24">
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Amount Billed" Style="{StaticResource LabelText}"/>
+                            <TextBox x:Name="FeeAmountInput"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Due Date" Style="{StaticResource LabelText}"/>
+                            <TextBox x:Name="FeeDueDateInput"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock x:Name="FeeFormError" Foreground="{StaticResource Danger}" Visibility="Collapsed" Margin="0,0,0,16" TextWrapping="Wrap"/>
+                    
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Click="FeeCancelBtn_Click"/>
+                        <Button Content="Save Fee" Style="{StaticResource PrimaryButton}" Grid.Column="2" Click="FeeSaveBtn_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Record Payment Overlay -->
+        <Grid x:Name="paymentOverlay" Grid.RowSpan="3" Visibility="Collapsed" Background="#80000000">
+            <Border Width="400" Background="{StaticResource BgSurface}" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="8" Padding="30">
+                <StackPanel>
+                    <TextBlock Text="Record Payment" FontSize="20" FontWeight="Bold" Margin="0,0,0,24"/>
+                    
+                    <TextBlock Text="Payment Amount" Style="{StaticResource LabelText}"/>
+                    <TextBox x:Name="PaymentAmountInput" Margin="0,0,0,24"/>
+                    
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Click="PaymentCancelBtn_Click"/>
+                        <Button Content="Apply Payment" Style="{StaticResource PrimaryButton}" Grid.Column="2" Click="PaymentApplyBtn_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

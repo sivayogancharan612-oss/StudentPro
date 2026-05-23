@@ -1,0 +1,87 @@
+<UserControl x:Class="StudentPro.Management.Views.UsersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,24">
+            <StackPanel>
+                <TextBlock Text="Staff &amp; Security" Style="{StaticResource TitleText}"/>
+                <TextBlock Text="Manage system users and access roles (Admin only)" Style="{StaticResource SubtitleText}"/>
+            </StackPanel>
+            <Button Content="Add User" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" VerticalAlignment="Top" Click="AddUserBtn_Click"/>
+        </Grid>
+
+        <Border Grid.Row="1" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="0">
+            <DataGrid x:Name="systemUserGrid">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID" Binding="{Binding UserId}" Width="80"/>
+                    <DataGridTextColumn Header="USERNAME" Binding="{Binding Username}" Width="*"/>
+                    <DataGridTextColumn Header="ROLE" Binding="{Binding Role}" Width="150"/>
+                    <DataGridTextColumn Header="CREATED" Binding="{Binding CreatedAt, StringFormat='MMM dd, yyyy'}" Width="150"/>
+                    <DataGridTextColumn Header="STATUS" Binding="{Binding ActiveLabel}" Width="100"/>
+                    <DataGridTemplateColumn Header="ACTIONS" Width="250">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Reset Pwd" Style="{StaticResource SecondaryButton}" Padding="8,4" Margin="0,0,8,0" Tag="{Binding UserId}" Click="ResetPasswordRow_Click"/>
+                                    <Button Content="Toggle" Style="{StaticResource SecondaryButton}" Padding="8,4" Margin="0,0,8,0" Tag="{Binding UserId}" Click="ToggleActiveRow_Click"/>
+                                    <Button Content="Delete" Style="{StaticResource SecondaryButton}" Foreground="{StaticResource Danger}" BorderBrush="{StaticResource Danger}" Padding="8,4" Tag="{Binding UserId}" Click="DeleteUserRow_Click"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <!-- Add User Overlay -->
+        <Grid x:Name="addUserOverlay" Grid.RowSpan="2" Visibility="Collapsed" Background="#80000000">
+            <Border Width="400" Background="{StaticResource BgSurface}" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="8" Padding="30">
+                <StackPanel>
+                    <TextBlock Text="Add System User" FontSize="20" FontWeight="Bold" Margin="0,0,0,24"/>
+                    
+                    <TextBlock Text="Username" Style="{StaticResource LabelText}"/>
+                    <TextBox x:Name="NewUsername" Margin="0,0,0,16"/>
+                    
+                    <TextBlock Text="Password" Style="{StaticResource LabelText}"/>
+                    <PasswordBox x:Name="NewPassword" Margin="0,0,0,16"/>
+                    
+                    <TextBlock Text="Role" Style="{StaticResource LabelText}"/>
+                    <ComboBox x:Name="NewRoleCombo" Margin="0,0,0,24"/>
+                    
+                    <TextBlock x:Name="UserFormError" Foreground="{StaticResource Danger}" Visibility="Collapsed" Margin="0,0,0,16" TextWrapping="Wrap"/>
+                    
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Click="AddUserCancel_Click"/>
+                        <Button Content="Create User" Style="{StaticResource PrimaryButton}" Grid.Column="2" Click="AddUserSave_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Reset Password Overlay -->
+        <Grid x:Name="resetPasswordOverlay" Grid.RowSpan="2" Visibility="Collapsed" Background="#80000000">
+            <Border Width="400" Background="{StaticResource BgSurface}" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="8" Padding="30">
+                <StackPanel>
+                    <TextBlock Text="Reset Password" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Danger}" Margin="0,0,0,24"/>
+                    
+                    <TextBlock Text="New Password" Style="{StaticResource LabelText}"/>
+                    <PasswordBox x:Name="ResetPasswordInput" Margin="0,0,0,24"/>
+                    
+                    <TextBlock x:Name="ResetError" Foreground="{StaticResource Danger}" Visibility="Collapsed" Margin="0,0,0,16" TextWrapping="Wrap"/>
+                    
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Click="ResetCancel_Click"/>
+                        <Button Content="Apply Reset" Style="{StaticResource DangerButton}" Grid.Column="2" Click="ResetApply_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

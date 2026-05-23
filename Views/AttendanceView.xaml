@@ -1,0 +1,79 @@
+<UserControl x:Class="StudentPro.Management.Views.AttendanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,24">
+            <StackPanel>
+                <TextBlock Text="Attendance Tracker" Style="{StaticResource TitleText}"/>
+                <TextBlock Text="Monitor student presence and record daily attendance" Style="{StaticResource SubtitleText}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Content="Refresh Data" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="RefreshBtn_Click"/>
+                <Button Content="Mark Attendance" Style="{StaticResource PrimaryButton}" Click="MarkTodayBtn_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- 30 Day Overview -->
+        <Border Grid.Row="1" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="20" Margin="0,0,0,24">
+            <StackPanel>
+                <TextBlock Text="LAST 30 DAYS OVERVIEW" Style="{StaticResource LabelText}" Margin="0,0,0,12"/>
+                <WrapPanel x:Name="HeatmapPanel" Orientation="Horizontal"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Detailed Attendance Logging -->
+        <Border Grid.Row="2" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderLight}" BorderThickness="1" CornerRadius="6" Padding="0">
+            <DockPanel>
+                <Grid DockPanel.Dock="Top" Margin="16,16,16,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="TODAY'S REGISTRY" Style="{StaticResource LabelText}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <TextBlock Text="Filter Student:" VerticalAlignment="Center" Margin="0,0,8,0" Style="{StaticResource LabelText}"/>
+                        <ComboBox x:Name="AttStudentFilter" Width="200" SelectionChanged="AttStudentFilter_SelectionChanged" DisplayMemberPath="FullName" SelectedValuePath="StudentId"/>
+                    </StackPanel>
+                </Grid>
+                
+                <DataGrid x:Name="attendanceGrid">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="STUDENT" Binding="{Binding StudentName}" Width="*"/>
+                        <DataGridTextColumn Header="COURSE" Binding="{Binding CourseName}" Width="100"/>
+                        <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="100"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- Mark Attendance Overlay -->
+        <Grid x:Name="markOverlay" Grid.RowSpan="3" Visibility="Collapsed" Background="#80000000">
+            <Border Width="450" Background="{StaticResource BgSurface}" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="8" Padding="30">
+                <StackPanel>
+                    <TextBlock Text="Mark Attendance" FontSize="20" FontWeight="Bold" Margin="0,0,0,24"/>
+                    
+                    <TextBlock Text="Student" Style="{StaticResource LabelText}"/>
+                    <ComboBox x:Name="MarkStudentCombo" Margin="0,0,0,16" DisplayMemberPath="FullName" SelectedValuePath="StudentId"/>
+                    
+                    <TextBlock Text="Course" Style="{StaticResource LabelText}"/>
+                    <ComboBox x:Name="MarkCourseCombo" Margin="0,0,0,16" DisplayMemberPath="DisplayName" SelectedValuePath="CourseId"/>
+                    
+                    <TextBlock Text="Status" Style="{StaticResource LabelText}"/>
+                    <ComboBox x:Name="MarkStatusCombo" Margin="0,0,0,24"/>
+                    
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <Button Content="Cancel" Style="{StaticResource SecondaryButton}" Click="MarkCancelBtn_Click"/>
+                        <Button Content="Save Record" Style="{StaticResource PrimaryButton}" Grid.Column="2" Click="MarkSaveBtn_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
